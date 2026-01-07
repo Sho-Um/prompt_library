@@ -1,0 +1,25 @@
+<%
+  type ||= 'text'
+  label ||= field.to_s.humanize
+
+  input_class = "w-full px-4 py-2.5 bg-dark-surface border border-dark-border rounded-xl text-dark-text placeholder:text-dark-text-muted focus:outline-none focus:ring-2 focus:ring-dark-accent focus:border-transparent transition-colors"
+%>
+
+<div class="mb-6">
+  <%= form.label field, label, class: "block text-sm font-medium text-dark-text mb-2" %>
+
+  <% case type %>
+  <% when 'textarea' %>
+    <%= form.text_area field, rows: rows || 10, placeholder: placeholder, class: input_class %>
+  <% when 'select' %>
+    <%= form.select field, options, { include_blank: placeholder }, class: input_class %>
+  <% else %>
+    <%= form.text_field field, placeholder: placeholder, class: input_class %>
+  <% end %>
+
+  <% if form.object.errors[field].any? %>
+    <p class="mt-2 text-sm text-dark-danger">
+      <%= form.object.errors[field].join(', ') %>
+    </p>
+  <% end %>
+</div>

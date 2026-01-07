@@ -1,0 +1,13 @@
+<% content_for :title, "プロンプトの編集" %>
+
+<div class="bg-dark-surface border border-dark-border rounded-2xl p-8">
+  <h1 class="text-3xl font-bold text-dark-text mb-8">プロンプトの編集</h1>
+
+  <%= render "form", prompt: @prompt %>
+
+  <div class="mt-6 pt-6 border-t border-dark-border">
+    <%= render 'shared/button', variant: 'secondary', url: @prompt, size: 'sm' do %>
+      詳細を表示
+    <% end %>
+  </div>
+</div>

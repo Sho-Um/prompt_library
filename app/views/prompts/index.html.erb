@@ -1,0 +1,74 @@
+<% content_for :title, "プロンプトライブラリ" %>
+
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-3xl font-bold text-dark-text">プロンプトライブラリ</h1>
+  <%= render 'shared/button', variant: 'primary', url: new_prompt_path do %>
+    新規プロンプト作成
+  <% end %>
+</div>
+
+<%= render 'shared/filter_bar',
+    search_url: prompts_path,
+    search_keyword: @search_keyword,
+    show_results: @prompts.count,
+    filters: [
+      { field: :ai_tool, label: 'AIツール', options: Prompt::AI_TOOLS.map { |t| [t, t] }, current: @ai_tool_filter },
+      { field: :category, label: 'カテゴリ', options: @available_categories.map { |c| [c, c] }, current: @category_filter }
+    ] %>
+
+<div class="space-y-4">
+  <% if @prompts.any? %>
+    <% @prompts.each do |prompt| %>
+      <div class="bg-dark-surface border border-dark-border rounded-2xl p-6 hover:bg-dark-surface-hover transition-colors">
+        <div class="flex items-start justify-between mb-4">
+          <h3 class="text-xl font-semibold text-dark-text">
+            <%= link_to prompt.title, prompt, class: "hover:text-dark-accent transition-colors" %>
+          </h3>
+          <%= render 'shared/badge', text: prompt.ai_tool, variant: 'default' %>
+        </div>
+
+        <% if prompt.category.present? %>
+          <p class="text-sm text-dark-text-muted mb-3">
+            <span class="font-medium">カテゴリ:</span> <%= prompt.category %>
+          </p>
+        <% end %>
+
+        <p class="text-dark-text-muted mb-4 line-clamp-2">
+          <%= truncate(prompt.content, length: 150) %>
+        </p>
+
+        <% if prompt.description.present? %>
+          <p class="text-dark-text-muted text-sm mb-4">
+            <%= truncate(prompt.description, length: 100) %>
+          </p>
+        <% end %>
+
+        <div class="flex gap-3 pt-4 border-t border-dark-border">
+          <%= render 'shared/button', variant: 'secondary', url: prompt, size: 'sm' do %>
+            詳細
+          <% end %>
+          <%= render 'shared/button', variant: 'secondary', url: edit_prompt_path(prompt), size: 'sm' do %>
+            編集
+          <% end %>
+          <%= render 'shared/button', variant: 'secondary', url: duplicate_prompt_path(prompt), size: 'sm' do %>
+            複製
+          <% end %>
+          <%= render 'shared/button', variant: 'danger', url: prompt, method: :delete, confirm: "本当に削除しますか？", size: 'sm' do %>
+            削除
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="bg-dark-surface border border-dark-border rounded-2xl p-12 text-center">
+      <p class="text-dark-text-muted text-lg">
+        <% if @search_keyword.present? || @ai_tool_filter.present? || @category_filter.present? %>
+          条件に一致するプロンプトが見つかりませんでした。
+          <%= link_to "フィルターをクリア", prompts_path, class: "text-dark-accent hover:underline" %>
+        <% else %>
+          まだプロンプトがありません。最初のプロンプトを作成しましょう！
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,11 @@
+<% if notice.present? %>
+  <div class="mb-6 px-4 py-3 bg-dark-surface-2 border border-dark-accent rounded-xl text-dark-accent">
+    <%= notice %>
+  </div>
+<% end %>
+
+<% if alert.present? %>
+  <div class="mb-6 px-4 py-3 bg-dark-surface-2 border border-dark-danger rounded-xl text-dark-danger">
+    <%= alert %>
+  </div>
+<% end %>

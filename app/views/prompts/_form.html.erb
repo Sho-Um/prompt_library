@@ -1,0 +1,33 @@
+<%= form_with(model: prompt, class: "space-y-6") do |form| %>
+  <% if prompt.errors.any? %>
+    <div class="mb-6 px-4 py-3 bg-dark-surface-2 border border-dark-danger rounded-xl">
+      <h2 class="text-dark-danger font-semibold mb-2">
+        <%= pluralize(prompt.errors.count, "error") %> prohibited this prompt from being saved:
+      </h2>
+      <ul class="list-disc list-inside text-dark-danger text-sm space-y-1">
+        <% prompt.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= render 'shared/form_field', form: form, field: :title, label: 'タイトル', placeholder: 'プロンプトのタイトルを入力...' %>
+
+  <%= render 'shared/form_field', form: form, field: :content, type: 'textarea', label: 'プロンプト内容', rows: 12, placeholder: 'プロンプトの内容を入力...' %>
+
+  <%= render 'shared/form_field', form: form, field: :ai_tool, type: 'select', label: 'AIツール', options: Prompt::AI_TOOLS, placeholder: '選択してください' %>
+
+  <%= render 'shared/form_field', form: form, field: :category, label: 'カテゴリ', placeholder: 'カテゴリを入力...' %>
+
+  <%= render 'shared/form_field', form: form, field: :description, type: 'textarea', label: '説明', rows: 4, placeholder: 'プロンプトの説明を入力...' %>
+
+  <div class="flex gap-3">
+    <%= render 'shared/button', variant: 'primary' do %>
+      <%= prompt.new_record? ? '作成' : '更新' %>
+    <% end %>
+    <%= render 'shared/button', variant: 'secondary', url: prompts_path do %>
+      キャンセル
+    <% end %>
+  </div>
+<% end %>
