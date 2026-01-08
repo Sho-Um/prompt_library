@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   resources :prompts do
     member do
       get :duplicate
+      patch :toggle_favorite
     end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

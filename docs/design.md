@@ -543,6 +543,268 @@ end
 
 ---
 
+## プロンプトコピー機能仕様
+
+### 概要
+
+プロンプト内容をワンクリックでクリップボードにコピーする機能。
+
+### 機能フロー
+
+```
+ユーザー
+    ↓
+コピーボタンクリック
+    ↓
+Stimulus Controller (copy_controller.js)
+    ↓
+Clipboard API でコピー実行
+    ↓
+視覚的フィードバック表示
+    ↓
+2秒後に元の状態に戻る
+```
+
+### UI仕様
+
+#### コピーボタン配置
+- **一覧ページ**: 各プロンプトカードのアクションボタンエリア
+- **詳細ページ**: プロンプト内容エリアの右上
+
+#### ボタンデザイン
+- **通常時**: アクセントカラー背景（`bg-dark-accent`）
+- **コピー成功時**: 緑背景（`bg-green-600`）+ テキスト「コピーしました！」
+- **コピー失敗時**: 赤背景（`bg-red-600`）+ テキスト「コピー失敗」
+- **フィードバック時間**: 2秒間
+
+#### アイコン
+- 詳細ページではクリップボードアイコン付き
+- 一覧ページではテキストのみ
+
+### 実装仕様
+
+#### Stimulus Controller
+
+**ファイル**: `app/javascript/controllers/copy_controller.js`
+
+**ターゲット**:
+- `source`: コピー元のテキスト要素
+- `button`: コピーボタン要素
+
+**アクション**:
+- `copy`: クリック時にClipboard APIでテキストをコピー
+
+**処理フロー**:
+1. `source` ターゲットからテキスト取得
+2. `navigator.clipboard.writeText()` でコピー
+3. 成功時: ボタンテキスト変更、背景色を緑に変更
+4. 失敗時: ボタンテキスト変更、背景色を赤に変更
+5. 2秒後: 元の状態に戻す
+
+#### ビューの実装
+
+一覧ページ:
+```erb
+<div data-controller="copy">
+  <span data-copy-target="source" class="hidden"><%= prompt.content %></span>
+  <button data-copy-target="button" data-action="click->copy#copy" class="...">
+    コピー
+  </button>
+</div>
+```
+
+詳細ページ:
+```erb
+<div data-controller="copy">
+  <button data-copy-target="button" data-action="click->copy#copy" class="...">
+    <svg>...</svg> コピー
+  </button>
+  <pre data-copy-target="source" class="..."><%= @prompt.content %></pre>
+</div>
+```
+
+### セキュリティ考慮事項
+
+1. **Clipboard API の制限**:
+   - HTTPS環境のみで動作
+   - ユーザーのインタラクション（クリック）が必要
+
+2. **エラーハンドリング**:
+   - Clipboard APIが利用できない場合のエラー表示
+   - コンソールにエラーログ出力
+
+### ブラウザ互換性
+
+- **対応**: Chrome 63+, Firefox 53+, Safari 13.1+, Edge 79+
+- **非対応時**: エラーメッセージ表示
+
+---
+
+## お気に入り機能仕様
+
+### 概要
+
+プロンプトに星マークを付けて管理し、お気に入りのプロンプトを素早く見つけられる機能。
+
+### 機能フロー
+
+```
+ユーザー
+    ↓
+星アイコンクリック
+    ↓
+PATCH /prompts/:id/toggle_favorite
+    ↓
+PromptsController#toggle_favorite
+    ↓
+Prompt#toggle_favorite!
+    ↓
+Turbo Stream でUI更新
+    ↓
+星アイコンの状態が切り替わる
+```
+
+### データベース変更
+
+#### prompts テーブルへのカラム追加
+
+| カラム名 | データ型 | NULL | デフォルト | インデックス | 説明 |
+|---------|---------|------|-----------|------------|------|
+| favorite | boolean | NO | false | あり | お気に入りフラグ |
+
+**マイグレーション**:
+```ruby
+add_column :prompts, :favorite, :boolean, default: false, null: false
+add_index :prompts, :favorite
+```
+
+### UI仕様
+
+#### 星アイコン配置
+- **一覧ページ**: タイトルの左側
+- **詳細ページ**: タイトルの左側
+
+#### アイコンの状態
+- **お気に入り（true）**: 塗りつぶされた黄色の星（Heroicons Solid）
+- **非お気に入り（false）**: 輪郭のみのグレーの星（Heroicons Outline）
+- **ホバー時**: 輪郭の星が黄色に変化
+
+#### お気に入りフィルター
+- フィルターバーに「お気に入り」セレクトボックスを追加
+- オプション: 「すべて」「お気に入りのみ」
+- 選択時、お気に入りのプロンプトのみ表示
+
+#### ソート
+- お気に入りのプロンプトが一覧の上位に表示される
+- お気に入り内では更新日時の降順
+
+### 実装仕様
+
+#### モデルレイヤー
+
+**ファイル**: `app/models/prompt.rb`
+
+**スコープ**:
+```ruby
+# お気に入りフィルター
+scope :filter_by_favorite, ->(favorite_only) {
+  if favorite_only == "true" || favorite_only == true
+    where(favorite: true)
+  else
+    all
+  end
+}
+
+# お気に入り順ソート
+scope :order_by_favorite, -> {
+  order(favorite: :desc, updated_at: :desc)
+}
+```
+
+**インスタンスメソッド**:
+```ruby
+def toggle_favorite!
+  update(favorite: !favorite)
+end
+```
+
+#### コントローラーレイヤー
+
+**ファイル**: `app/controllers/prompts_controller.rb`
+
+**新規アクション**:
+```ruby
+def toggle_favorite
+  @prompt.toggle_favorite!
+
+  respond_to do |format|
+    format.html { redirect_to request.referer || prompts_path }
+    format.turbo_stream
+  end
+end
+```
+
+**indexアクションの変更**:
+- `params[:favorite]` を受け取る
+- `.filter_by_favorite(favorite_filter)` を追加
+- `.order_by_favorite` を追加
+
+#### ルーティング
+
+```ruby
+resources :prompts do
+  member do
+    get :duplicate
+    patch :toggle_favorite  # 新規追加
+  end
+end
+```
+
+**生成されるルート**:
+- PATCH /prompts/:id/toggle_favorite → prompts#toggle_favorite
+- ヘルパー: `toggle_favorite_prompt_path(@prompt)`
+
+#### ビューレイヤー
+
+**部分テンプレート**: `app/views/prompts/_favorite_button.html.erb`
+
+星アイコンのSVGとbutton_toを含む部分テンプレート。
+- `button_to` でPATCHリクエスト
+- Turbo Frameを使用してページリロードなしで更新
+- 条件分岐でお気に入り状態により異なるアイコンを表示
+
+**Turbo Stream**: `app/views/prompts/toggle_favorite.turbo_stream.erb`
+
+```erb
+<%= turbo_stream.replace "favorite_button_#{@prompt.id}" do %>
+  <%= render 'prompts/favorite_button', prompt: @prompt %>
+<% end %>
+```
+
+### パフォーマンス考慮事項
+
+1. **インデックス**:
+   - `favorite` カラムにインデックスを作成
+   - フィルタリングとソートの高速化
+
+2. **N+1クエリ対策**:
+   - 現状は単一テーブルのみなので問題なし
+
+### フィルターの組み合わせ
+
+お気に入り機能は既存のフィルターと組み合わせ可能：
+- お気に入り + キーワード検索
+- お気に入り + AIツール
+- お気に入り + カテゴリ
+- すべての組み合わせ
+
+### 既存データへの影響
+
+- `default: false` により既存プロンプトは非お気に入りとして扱われる
+- マイグレーション実行時にデータ損失なし
+
+---
+
 ## 今後の拡張候補
 
 ### フェーズ2（検索・フィルタ機能）✅ 実装済み
@@ -551,9 +813,9 @@ end
 - ✅ カテゴリでのフィルタリング
 - ✅ プロンプト複製機能
 
-### フェーズ3（ユーザビリティ向上）
-- プロンプト内容のコピーボタン（JavaScript）
-- お気に入り機能
+### フェーズ3（ユーザビリティ向上）✅ 実装済み
+- ✅ プロンプト内容のコピーボタン（JavaScript）
+- ✅ お気に入り機能
 - 使用頻度のトラッキング
 
 ### フェーズ4（高度な機能）

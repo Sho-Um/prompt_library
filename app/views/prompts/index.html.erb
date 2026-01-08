@@ -13,7 +13,8 @@
     show_results: @prompts.count,
     filters: [
       { field: :ai_tool, label: 'AIツール', options: Prompt::AI_TOOLS.map { |t| [t, t] }, current: @ai_tool_filter },
-      { field: :category, label: 'カテゴリ', options: @available_categories.map { |c| [c, c] }, current: @category_filter }
+      { field: :category, label: 'カテゴリ', options: @available_categories.map { |c| [c, c] }, current: @category_filter },
+      { field: :favorite, label: 'お気に入り', options: [['お気に入りのみ', 'true']], current: @favorite_filter }
     ] %>
 
 <div class="space-y-4">
@@ -21,9 +22,14 @@
     <% @prompts.each do |prompt| %>
       <div class="bg-dark-surface border border-dark-border rounded-2xl p-6 hover:bg-dark-surface-hover transition-colors">
         <div class="flex items-start justify-between mb-4">
-          <h3 class="text-xl font-semibold text-dark-text">
-            <%= link_to prompt.title, prompt, class: "hover:text-dark-accent transition-colors" %>
-          </h3>
+          <div class="flex items-center gap-3">
+            <!-- お気に入りボタン -->
+            <%= render 'prompts/favorite_button', prompt: prompt %>
+
+            <h3 class="text-xl font-semibold text-dark-text">
+              <%= link_to prompt.title, prompt, class: "hover:text-dark-accent transition-colors" %>
+            </h3>
+          </div>
           <%= render 'shared/badge', text: prompt.ai_tool, variant: 'default' %>
         </div>
 
@@ -53,6 +59,18 @@
           <%= render 'shared/button', variant: 'secondary', url: duplicate_prompt_path(prompt), size: 'sm' do %>
             複製
           <% end %>
+
+          <!-- コピーボタン（Stimulus使用） -->
+          <div data-controller="copy">
+            <span data-copy-target="source" class="hidden"><%= prompt.content %></span>
+            <button
+              data-copy-target="button"
+              data-action="click->copy#copy"
+              class="px-3 py-1.5 text-sm inline-flex items-center justify-center font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent focus:ring-offset-2 focus:ring-offset-dark-bg bg-dark-accent text-dark-bg hover:bg-dark-accent-hover">
+              コピー
+            </button>
+          </div>
+
           <%= render 'shared/button', variant: 'danger', url: prompt, method: :delete, confirm: "本当に削除しますか？", size: 'sm' do %>
             削除
           <% end %>
@@ -62,7 +80,7 @@
   <% else %>
     <div class="bg-dark-surface border border-dark-border rounded-2xl p-12 text-center">
       <p class="text-dark-text-muted text-lg">
-        <% if @search_keyword.present? || @ai_tool_filter.present? || @category_filter.present? %>
+        <% if @search_keyword.present? || @ai_tool_filter.present? || @category_filter.present? || @favorite_filter.present? %>
           条件に一致するプロンプトが見つかりませんでした。
           <%= link_to "フィルターをクリア", prompts_path, class: "text-dark-accent hover:underline" %>
         <% else %>

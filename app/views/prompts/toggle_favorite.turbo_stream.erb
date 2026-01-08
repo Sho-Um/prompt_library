@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "favorite_button_#{@prompt.id}" do %>
+  <%= render 'prompts/favorite_button', prompt: @prompt %>
+<% end %>

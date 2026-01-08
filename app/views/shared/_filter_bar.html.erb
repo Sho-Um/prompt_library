@@ -48,7 +48,11 @@
           <% filters&.each do |filter| %>
             <% if filter[:current].present? %>
               <span class="mx-1">|</span>
-              <span><%= filter[:label] %>: <strong class="text-dark-text"><%= filter[:current] %></strong></span>
+              <% if filter[:field] == :favorite && filter[:current] == 'true' %>
+                <span><%= filter[:label] %>: <strong class="text-dark-text">お気に入りのみ</strong></span>
+              <% else %>
+                <span><%= filter[:label] %>: <strong class="text-dark-text"><%= filter[:current] %></strong></span>
+              <% end %>
             <% end %>
           <% end %>
 

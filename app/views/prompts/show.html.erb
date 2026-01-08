@@ -1,7 +1,14 @@
 <% content_for :title, @prompt.title %>
 
 <div class="bg-dark-surface border border-dark-border rounded-2xl p-8">
-  <h1 class="text-3xl font-bold text-dark-text mb-6"><%= @prompt.title %></h1>
+  <div class="flex items-start justify-between mb-6">
+    <div class="flex items-center gap-3">
+      <!-- お気に入りボタン -->
+      <%= render 'prompts/favorite_button', prompt: @prompt %>
+
+      <h1 class="text-3xl font-bold text-dark-text"><%= @prompt.title %></h1>
+    </div>
+  </div>
 
   <div class="mb-6 pb-6 border-b border-dark-border">
     <div class="flex items-center gap-4">
@@ -21,9 +28,22 @@
     </div>
   </div>
 
-  <div class="mb-6">
-    <h3 class="text-lg font-semibold text-dark-text mb-3">プロンプト内容</h3>
-    <pre class="bg-dark-surface-2 p-4 rounded-xl border-l-4 border-dark-accent overflow-x-auto whitespace-pre-wrap break-words text-dark-text"><%= @prompt.content %></pre>
+  <div class="mb-6" data-controller="copy">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-lg font-semibold text-dark-text">プロンプト内容</h3>
+
+      <!-- コピーボタン -->
+      <button
+        data-copy-target="button"
+        data-action="click->copy#copy"
+        class="px-4 py-2 inline-flex items-center justify-center font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent focus:ring-offset-2 focus:ring-offset-dark-bg bg-dark-accent text-dark-bg hover:bg-dark-accent-hover">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+        </svg>
+        コピー
+      </button>
+    </div>
+    <pre data-copy-target="source" class="bg-dark-surface-2 p-4 rounded-xl border-l-4 border-dark-accent overflow-x-auto whitespace-pre-wrap break-words text-dark-text"><%= @prompt.content %></pre>
   </div>
 
   <% if @prompt.description.present? %>
