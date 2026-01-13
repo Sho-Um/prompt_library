@@ -1,0 +1,30 @@
+<div data-template-target="modal" class="fixed inset-0 z-50 hidden">
+  <!-- オーバーレイ -->
+  <div class="absolute inset-0 bg-black bg-opacity-50" data-action="click->template#close"></div>
+
+  <!-- モーダルコンテンツ -->
+  <div data-template-target="content" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-dark-surface border border-dark-border rounded-2xl p-6 sm:p-8 w-11/12 sm:w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+    <h3 class="text-xl sm:text-2xl font-bold text-dark-text mb-2">プロンプトテンプレート</h3>
+    <p class="text-sm text-dark-text-muted mb-6">以下の変数に値を入力してください</p>
+
+    <!-- 動的に生成されるフォーム -->
+    <div data-template-target="form" class="space-y-4 mb-6"></div>
+
+    <!-- アクションボタン -->
+    <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-dark-border">
+      <button
+        type="button"
+        data-action="click->template#close"
+        class="w-full sm:w-auto px-5 py-2.5 bg-transparent border border-dark-border text-dark-text font-medium rounded-xl hover:bg-dark-surface-hover transition-colors">
+        キャンセル
+      </button>
+      <button
+        type="button"
+        data-action="click->template#copy"
+        data-template-target="copyButton"
+        class="w-full sm:w-auto px-5 py-2.5 bg-dark-accent text-dark-bg font-medium rounded-xl hover:bg-dark-accent-hover transition-colors">
+        コピー
+      </button>
+    </div>
+  </div>
+</div>

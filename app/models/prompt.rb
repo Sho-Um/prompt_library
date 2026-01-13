@@ -59,4 +59,14 @@ class Prompt < ApplicationRecord
   def toggle_favorite!
     update(favorite: !favorite)
   end
+
+  # プレースホルダー検出メソッド
+  def placeholders
+    content.scan(/\{\{(.+?)\}\}/).flatten.uniq
+  end
+
+  # テンプレートかどうかを判定
+  def template?
+    placeholders.any?
+  end
 end

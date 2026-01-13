@@ -32,6 +32,10 @@
             <h3 class="text-lg sm:text-xl font-semibold text-dark-text truncate">
               <%= link_to prompt.title, prompt, class: "hover:text-dark-accent transition-colors" %>
             </h3>
+
+            <% if prompt.template? %>
+              <%= render 'shared/badge', text: 'テンプレート', variant: 'active', size: 'sm' %>
+            <% end %>
           </div>
           <div class="flex-shrink-0">
             <%= render 'shared/badge', text: prompt.ai_tool, variant: 'default' %>
@@ -73,15 +77,15 @@
             複製
           <% end %>
 
-          <!-- コピーボタン（Stimulus使用） -->
-          <div data-controller="copy" class="flex-1 sm:flex-initial min-w-[80px]">
-            <span data-copy-target="source" class="hidden"><%= prompt.content %></span>
+          <!-- コピーボタン（テンプレート機能対応） -->
+          <div data-controller="template" class="flex-1 sm:flex-initial min-w-[80px]">
+            <span data-template-target="source" class="hidden"><%= prompt.content %></span>
             <button
-              data-copy-target="button"
-              data-action="click->copy#copy"
+              data-action="click->template#open"
               class="w-full px-3 py-1.5 text-sm inline-flex items-center justify-center font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-dark-accent focus:ring-offset-2 focus:ring-offset-dark-bg bg-dark-accent text-dark-bg hover:bg-dark-accent-hover">
               コピー
             </button>
+            <%= render 'shared/template_modal' %>
           </div>
 
           <%= render 'shared/button', variant: 'danger', url: prompt, method: :delete, confirm: "本当に削除しますか？", size: 'sm', class: 'flex-1 sm:flex-initial min-w-[80px]' do %>

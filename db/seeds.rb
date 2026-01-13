@@ -36,3 +36,25 @@ Prompt.find_or_create_by!(title: "ソース分析プロンプト") do |prompt|
   prompt.category = "リサーチ"
   prompt.description = "情報の信頼性を評価する"
 end
+
+# テンプレート機能のサンプル
+Prompt.find_or_create_by!(title: "コードレビュー用テンプレート") do |prompt|
+  prompt.content = "以下の{{言語}}のコードをレビューしてください。\n特に{{観点}}に注目して指摘をお願いします。\n\nコード:\n{{コード}}"
+  prompt.ai_tool = "Claude"
+  prompt.category = "プログラミング"
+  prompt.description = "様々な言語のコードレビューに使えるテンプレート"
+end
+
+Prompt.find_or_create_by!(title: "翻訳用テンプレート") do |prompt|
+  prompt.content = "以下の{{元言語}}を{{翻訳先言語}}に翻訳してください。\n翻訳のトーンは{{トーン}}でお願いします。\n\n{{テキスト}}"
+  prompt.ai_tool = "ChatGPT"
+  prompt.category = "文章作成"
+  prompt.description = "柔軟な翻訳に使えるテンプレート"
+end
+
+Prompt.find_or_create_by!(title: "ブログ記事作成テンプレート") do |prompt|
+  prompt.content = "{{トピック}}に関する{{ターゲット読者}}向けのブログ記事を書いてください。\n\n要件:\n- 文字数: {{文字数}}文字程度\n- トーン: {{トーン}}\n- 含めるキーワード: {{キーワード}}"
+  prompt.ai_tool = "Gemini"
+  prompt.category = "文章作成"
+  prompt.description = "ブログ記事を効率的に作成するテンプレート"
+end
