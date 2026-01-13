@@ -20,6 +20,8 @@ class PromptsController < ApplicationController
     @category_filter = category_filter
     @favorite_filter = favorite_filter
     @available_categories = Prompt.available_categories
+    @available_tags = Tag.all
+    @tag_filter = params[:tags]
   end
 
   # GET /prompts/1 or /prompts/1.json
