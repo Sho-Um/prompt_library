@@ -1,3 +1,25 @@
-<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
-  <rect width="100%" height="100%" fill="red"/>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="512" height="512" rx="100" fill="#1a1a1a"/>
+
+  <!-- 本のアイコン（ライブラリ） -->
+  <path d="M140 160C140 148.954 148.954 140 160 140H240C251.046 140 260 148.954 260 160V380C260 391.046 251.046 400 240 400H160C148.954 400 140 391.046 140 380V160Z" fill="#00d9ff"/>
+  <path d="M180 180H220V220H180V180Z" fill="#1a1a1a"/>
+  <path d="M180 240H220V260H180V240Z" fill="#1a1a1a"/>
+  <path d="M180 280H220V300H180V280Z" fill="#1a1a1a"/>
+
+  <!-- 2冊目の本 -->
+  <path d="M260 180C260 168.954 268.954 160 280 160H340C351.046 160 360 168.954 360 180V380C360 391.046 351.046 400 340 400H280C268.954 400 260 391.046 260 380V180Z" fill="#0ea5e9"/>
+  <path d="M285 200H335V230H285V200Z" fill="#1a1a1a"/>
+  <path d="M285 250H335V270H285V250Z" fill="#1a1a1a"/>
+  <path d="M285 290H335V310H285V290Z" fill="#1a1a1a"/>
+
+  <!-- 吹き出し（プロンプト） -->
+  <circle cx="340" cy="140" r="60" fill="#00d9ff"/>
+  <path d="M320 155L310 175L330 165L320 155Z" fill="#00d9ff"/>
+
+  <!-- 吹き出し内のテキストライン -->
+  <line x1="320" y1="125" x2="360" y2="125" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+  <line x1="320" y1="140" x2="360" y2="140" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+  <line x1="320" y1="155" x2="350" y2="155" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
 </svg>
