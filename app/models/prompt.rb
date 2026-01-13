@@ -52,7 +52,7 @@ class Prompt < ApplicationRecord
 
   # クラスメソッド
   def self.available_categories
-    distinct.pluck(:category).compact.sort
+    distinct.pluck(:category).compact.reject(&:blank?).sort
   end
 
   # インスタンスメソッド
