@@ -16,8 +16,7 @@
     filters: [
       { field: :ai_tool, label: 'AIツール', options: Prompt::AI_TOOLS.map { |t| [t, t] }, current: @ai_tool_filter },
       { field: :category, label: 'カテゴリ', options: @available_categories.map { |c| [c, c] }, current: @category_filter },
-      { field: :favorite, label: 'お気に入り', options: [['お気に入りのみ', 'true']], current: @favorite_filter },
-      { field: :tags, label: 'タグ', options: @available_tags.map { |t| [t.name, t.id] }, current: @tag_filter, multiple: true }
+      { field: :favorite, label: 'お気に入り', options: [['お気に入りのみ', 'true']], current: @favorite_filter }
     ] %>
 
 <div class="space-y-4">
@@ -46,14 +45,6 @@
           <p class="text-sm text-dark-text-muted mb-3">
             <span class="font-medium">カテゴリ:</span> <%= prompt.category %>
           </p>
-        <% end %>
-
-        <% if prompt.tags.any? %>
-          <div class="flex flex-wrap gap-2 mb-3">
-            <% prompt.tags.each do |tag| %>
-              <%= render 'shared/badge', text: tag.name, variant: 'active', size: 'sm' %>
-            <% end %>
-          </div>
         <% end %>
 
         <p class="text-dark-text-muted mb-4 line-clamp-2">
@@ -97,7 +88,7 @@
   <% else %>
     <div class="bg-dark-surface border border-dark-border rounded-2xl p-8 sm:p-12 text-center">
       <p class="text-dark-text-muted text-base sm:text-lg">
-        <% if @search_keyword.present? || @ai_tool_filter.present? || @category_filter.present? || @favorite_filter.present? || @tag_filter.present? %>
+        <% if @search_keyword.present? || @ai_tool_filter.present? || @category_filter.present? || @favorite_filter.present? %>
           条件に一致するプロンプトが見つかりませんでした。<br class="sm:hidden">
           <%= link_to "フィルターをクリア", prompts_path, class: "text-dark-accent hover:underline" %>
         <% else %>
